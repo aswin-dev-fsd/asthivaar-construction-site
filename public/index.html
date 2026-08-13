@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HireAndBuild — Dynamic Cost Calculator Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #110d0a;
+      --card-bg: rgba(36, 23, 16, 0.7);
+      --card-border: rgba(249, 115, 22, 0.25);
+      --primary: #f97316;
+      --primary-hover: #ea580c;
+      --accent: #fbbf24;
+      --text-main: #fff7ed;
+      --text-muted: #a8a29e;
+      --danger: #ef4444;
+      --success: #22c55e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(at 10% 10%, rgba(249, 115, 22, 0.12) 0px, transparent 50%),
+        radial-gradient(at 90% 90%, rgba(251, 191, 36, 0.08) 0px, transparent 50%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    header h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #ffedd5 0%, #f97316 50%, #fbbf24 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 2rem;
+    }
+
+    @media (max-width: 868px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 1.75rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .card-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #ffedd5;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.2rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #fed7aa;
+      margin-bottom: 0.4rem;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      background: rgba(43, 22, 11, 0.4);
+      border: 1px solid rgba(249, 115, 22, 0.25);
+      border-radius: 8px;
+      color: #fff;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 0.9rem;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s;
+      margin-top: 1rem;
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(249, 115, 22, 0.4);
+    }
+
+    /* Price Table Breakdown */
+    .line-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.75rem 0;
+      border-bottom: 1px dashed rgba(249, 115, 22, 0.2);
+      font-size: 0.95rem;
+    }
+
+    .line-item:last-child {
+      border-bottom: none;
+    }
+
+    .total-banner {
+      background: rgba(249, 115, 22, 0.15);
+      border: 1px solid var(--primary);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-top: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .total-title {
+      font-size: 0.9rem;
+      color: #fed7aa;
+      font-weight: 600;
+    }
+
+    .total-amount {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .badge-rail {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+      border: 1px solid #f59e0b;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.5rem;
+      border-radius: 6px;
+      margin-top: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>🏗️ HireAndBuild</h1>
+      <p>Config-Driven Construction & Design Cost Calculator Engine</p>
+    </header>
+
+    <div class="grid">
+      <!-- Input Form Card -->
+      <div class="card">
+        <div class="card-title">⚙️ Select Category</div>
+
+        <div class="form-group">
+          <label>Service Category</label>
+          <select id="categorySelect" onchange="loadCategorySchema()">
+            <option value="">-- Loading Categories --</option>
+          </select>
+        </div>
+
+        <div id="dynamicFormFields">
+          <!-- Dynamically generated fields will be rendered here -->
+        </div>
+
+        <button type="button" class="btn-submit" onclick="calculateQuote()">Compute Itemized Estimate</button>
+      </div>
+
+      <!-- Quote Output Card -->
+      <div class="card" id="quoteCard">
+        <div class="card-title">🧮 Itemized Quote Estimate</div>
+
+        <div id="placeholderText" style="color: var(--text-muted); text-align: center; padding: 4rem 1rem;">
+          Select a category and submit parameters to generate a detailed pricing breakdown.
+        </div>
+
+        <div id="quoteContent" style="display:none;">
+          <div style="margin-bottom: 1rem; display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--text-muted);">
+            <span>Estimate Ref: <strong id="quoteRef" style="color: #ffedd5;">-</strong></span>
+            <span>Config Version: <strong id="quoteVersion" style="color: var(--primary);">-</strong></span>
+          </div>
+
+          <div style="font-weight: 700; font-size: 1rem; color: #fed7aa; margin-bottom: 0.5rem;">Base Line Items</div>
+          <div id="lineItemsContainer"></div>
+
+          <div id="adjustmentsSection" style="margin-top: 1rem; display:none;">
+            <div style="font-weight: 700; font-size: 0.9rem; color: #fbbf24; margin-bottom: 0.4rem;">Applied Adjustments</div>
+            <div id="adjustmentsContainer"></div>
+          </div>
+
+          <div style="margin-top: 1rem; border-top: 1px solid rgba(249, 115, 22, 0.3); padding-top: 0.75rem;">
+            <div class="line-item">
+              <span>Adjusted Subtotal</span>
+              <span id="subtotalAmount" style="font-weight: 600;">-</span>
+            </div>
+            <div class="line-item">
+              <span>GST Tax (<span id="taxPercent">18</span>%)</span>
+              <span id="taxAmount" style="color: var(--text-muted);">-</span>
+            </div>
+          </div>
+
+          <div class="total-banner">
+            <div>
+              <div class="total-title">ESTIMATED GRAND TOTAL</div>
+              <div id="safetyRailBadge" style="display:none;" class="badge-rail">⚠️ Safety Rail Min Clamped</div>
+            </div>
+            <div class="total-amount" id="grandTotalAmount">₹0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let activeSchema = null;
+
+    // Load available categories on page load
+    async function init() {
+      try {
+        const res = await fetch('/api/v1/calculator/categories');
+        const json = await res.json();
+        if (json.success) {
+          const select = document.getElementById('categorySelect');
+          select.innerHTML = '';
+          json.data.forEach(c => {
+            const opt = document.createElement('option');
+            opt.value = c.category;
+            opt.innerText = `${c.title} (v${c.version})`;
+            select.appendChild(opt);
+          });
+          loadCategorySchema();
+        }
+      } catch (err) {
+        alert('Failed to connect to Cost Calculator backend.');
+      }
+    }
+
+    // Load dynamic schema for selected category
+    async function loadCategorySchema() {
+      const category = document.getElementById('categorySelect').value;
+      if (!category) return;
+
+      try {
+        const res = await fetch(`/api/v1/calculator/schema/${category}`);
+        const json = await res.json();
+        if (json.success) {
+          activeSchema = json.data;
+          renderDynamicForm(json.data.fields);
+        }
+      } catch (err) {
+        console.error('Error loading schema:', err);
+      }
+    }
+
+    // Zero-code Form Generator
+    function renderDynamicForm(fields) {
+      const container = document.getElementById('dynamicFormFields');
+      container.innerHTML = '';
+
+      fields.forEach(field => {
+        const group = document.createElement('div');
+        group.className = 'form-group';
+
+        const label = document.createElement('label');
+        label.innerText = field.label + (field.unit ? ` (${field.unit})` : '');
+
+        let input;
+        if (field.type === 'number') {
+          input = document.createElement('input');
+          input.type = 'number';
+          input.id = `field_${field.id}`;
+          input.value = field.min || 1000;
+          if (field.min) input.min = field.min;
+          if (field.max) input.max = field.max;
+        } else if (field.type === 'select') {
+          input = document.createElement('select');
+          input.id = `field_${field.id}`;
+          field.options.forEach(optVal => {
+            const opt = document.createElement('option');
+            opt.value = optVal;
+            opt.innerText = optVal.toString().toUpperCase();
+            input.appendChild(opt);
+          });
+        }
+
+        group.appendChild(label);
+        group.appendChild(input);
+        container.appendChild(group);
+      });
+    }
+
+    // Submit and compute estimate
+    async function calculateQuote() {
+      if (!activeSchema) return;
+
+      const userInputs = {};
+      activeSchema.fields.forEach(field => {
+        const elem = document.getElementById(`field_${field.id}`);
+        if (elem) {
+          userInputs[field.id] = field.type === 'number' ? parseFloat(elem.value) : elem.value;
+        }
+      });
+
+      try {
+        const res = await fetch('/api/v1/calculator/estimate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            category: activeSchema.category,
+            inputs: userInputs
+          })
+        });
+
+        const json = await res.json();
+        if (json.success) {
+          renderQuote(json.data);
+        } else {
+          alert('Calculation Error: ' + json.error.message);
+        }
+      } catch (err) {
+        alert('Failed to execute calculation request.');
+      }
+    }
+
+    function renderQuote(data) {
+      document.getElementById('placeholderText').style.display = 'none';
+      document.getElementById('quoteContent').style.display = 'block';
+
+      document.getElementById('quoteRef').innerText = data.estimate_id;
+      document.getElementById('quoteVersion').innerText = 'v' + data.config_metadata.version;
+
+      const b = data.itemized_breakdown;
+
+      // Render Line Items
+      const lineContainer = document.getElementById('lineItemsContainer');
+      lineContainer.innerHTML = '';
+      b.line_items.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'line-item';
+        row.innerHTML = `
+          <span>${item.label}</span>
+          <span style="font-weight:600;">₹${item.amount.toLocaleString('en-IN')}</span>
+        `;
+        lineContainer.appendChild(row);
+      });
+
+      // Render Adjustments
+      const adjSection = document.getElementById('adjustmentsSection');
+      const adjContainer = document.getElementById('adjustmentsContainer');
+      adjContainer.innerHTML = '';
+      if (b.adjustments && b.adjustments.length > 0) {
+        adjSection.style.display = 'block';
+        b.adjustments.forEach(a => {
+          const row = document.createElement('div');
+          row.className = 'line-item';
+          row.style.color = '#fbbf24';
+          row.innerHTML = `
+            <span>${a.label}</span>
+            <span>+₹${a.amount_added.toLocaleString('en-IN')}</span>
+          `;
+          adjContainer.appendChild(row);
+        });
+      } else {
+        adjSection.style.display = 'none';
+      }
+
+      // Totals
+      document.getElementById('subtotalAmount').innerText = '₹' + b.adjusted_subtotal.toLocaleString('en-IN');
+      document.getElementById('taxPercent').innerText = b.tax.percent;
+      document.getElementById('taxAmount').innerText = '₹' + b.tax.amount.toLocaleString('en-IN');
+      document.getElementById('grandTotalAmount').innerText = '₹' + b.grand_total.toLocaleString('en-IN');
+
+      // Safety rail
+      document.getElementById('safetyRailBadge').style.display = data.safety_rail_applied ? 'inline-block' : 'none';
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>

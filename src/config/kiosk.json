@@ -1,0 +1,53 @@
+{
+  "category": "kiosk",
+  "title": "Commercial Kiosk & Retail Booth Construction",
+  "version": "1.0.0",
+  "currency": "INR",
+  "safety_limits": {
+    "min_total": 50000,
+    "max_total": 1000000
+  },
+  "fields": [
+    {
+      "id": "kiosk_size",
+      "label": "Kiosk Footprint Size (L x W)",
+      "type": "select",
+      "options": ["6x6", "8x8", "10x10", "12x8"],
+      "required": true
+    },
+    {
+      "id": "kiosk_type",
+      "label": "Kiosk Environment Type",
+      "type": "select",
+      "options": ["indoor_mall", "outdoor_weatherproof"],
+      "required": true
+    }
+  ],
+  "rate_tables": {
+    "6x6": 75000,
+    "8x8": 120000,
+    "10x10": 180000,
+    "12x8": 175000
+  },
+  "line_items": [
+    {
+      "id": "body_enclosure",
+      "label": "Steel & Composite Enclosure Body",
+      "formula": "rate_tables[kiosk_size] * 0.70"
+    },
+    {
+      "id": "electrical_branding",
+      "label": "LED Signage & Electrical Wiring",
+      "formula": "rate_tables[kiosk_size] * 0.30"
+    }
+  ],
+  "adjustments": [
+    {
+      "id": "weatherproof_coating",
+      "label": "Outdoor Anti-corrosion & Thermal Insulation (+20%)",
+      "applies_if": "kiosk_type == 'outdoor_weatherproof'",
+      "multiplier": 1.20
+    }
+  ],
+  "tax_percent": 18
+}

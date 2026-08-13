@@ -1,0 +1,24 @@
+{
+  "name": "cost-calculator",
+  "version": "1.0.0",
+  "description": "Config-Driven Cost Calculator Engine for Construction, Interiors, Roofing, Kiosks, and Prebuilt Homes",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "node --watch src/app.js",
+    "test": "jest --detectOpenHandles"
+  },
+  "keywords": ["construction", "calculator", "pricing-engine", "config-driven", "express"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "expr-eval": "^2.0.2",
+    "express": "^4.19.2"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "supertest": "^7.0.0"
+  }
+}

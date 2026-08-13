@@ -1,0 +1,47 @@
+{
+  "category": "roofing",
+  "title": "Industrial & Residential Roofing Fabrication",
+  "version": "1.0.1",
+  "currency": "INR",
+  "safety_limits": {
+    "min_total": 15000,
+    "max_total": 2000000
+  },
+  "fields": [
+    {
+      "id": "roof_area",
+      "label": "Roofing Area",
+      "type": "number",
+      "unit": "sqft",
+      "required": true,
+      "min": 100,
+      "max": 50000
+    },
+    {
+      "id": "material",
+      "label": "Roofing Sheet / Tile Material",
+      "type": "select",
+      "options": ["galvalume_metal", "clay_tile", "polycarbonate_transparent"],
+      "required": true
+    }
+  ],
+  "rate_tables": {
+    "galvalume_metal": 140,
+    "clay_tile": 260,
+    "polycarbonate_transparent": 320
+  },
+  "line_items": [
+    {
+      "id": "sheet_material",
+      "label": "Roofing Sheets / Tiles Material Supply",
+      "formula": "roof_area * rate_tables[material] * 0.70"
+    },
+    {
+      "id": "steel_truss",
+      "label": "MS Steel Structural Truss & Fabrication",
+      "formula": "roof_area * rate_tables[material] * 0.30"
+    }
+  ],
+  "adjustments": [],
+  "tax_percent": 18
+}

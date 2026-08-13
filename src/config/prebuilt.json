@@ -1,0 +1,46 @@
+{
+  "category": "prebuilt",
+  "title": "Modular Pre-Built / Container Home Construction",
+  "version": "1.0.1",
+  "currency": "INR",
+  "safety_limits": {
+    "min_total": 400000,
+    "max_total": 8000000
+  },
+  "fields": [
+    {
+      "id": "module_area",
+      "label": "Total Modular Living Area",
+      "type": "number",
+      "unit": "sqft",
+      "required": true,
+      "min": 300,
+      "max": 5000
+    },
+    {
+      "id": "insulation_type",
+      "label": "Wall & Roof Thermal Insulation",
+      "type": "select",
+      "options": ["puf_panel", "rockwool_premium"],
+      "required": true
+    }
+  ],
+  "rate_tables": {
+    "puf_panel": 1650,
+    "rockwool_premium": 2100
+  },
+  "line_items": [
+    {
+      "id": "factory_fabrication",
+      "label": "Modular Steel Frame & Wall Panel Factory Fabrication",
+      "formula": "module_area * rate_tables[insulation_type] * 0.75"
+    },
+    {
+      "id": "onsite_assembly",
+      "label": "Crane Logistics & On-site Foundation Assembly",
+      "formula": "module_area * rate_tables[insulation_type] * 0.25"
+    }
+  ],
+  "adjustments": [],
+  "tax_percent": 18
+}

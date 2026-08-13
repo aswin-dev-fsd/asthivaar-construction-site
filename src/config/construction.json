@@ -1,0 +1,66 @@
+{
+  "category": "construction",
+  "title": "Turnkey Residential Construction",
+  "version": "1.0.2",
+  "currency": "INR",
+  "safety_limits": {
+    "min_total": 1000000,
+    "max_total": 50000000
+  },
+  "fields": [
+    {
+      "id": "built_up_area",
+      "label": "Built-up Area",
+      "type": "number",
+      "unit": "sqft",
+      "required": true,
+      "min": 500,
+      "max": 20000
+    },
+    {
+      "id": "quality_tier",
+      "label": "Construction Package Tier",
+      "type": "select",
+      "options": ["standard", "premium", "luxury"],
+      "required": true
+    },
+    {
+      "id": "floors",
+      "label": "Number of Floors (G + N)",
+      "type": "select",
+      "options": [1, 2, 3, 4],
+      "required": true
+    }
+  ],
+  "rate_tables": {
+    "standard": 1999,
+    "premium": 2850,
+    "luxury": 4200
+  },
+  "line_items": [
+    {
+      "id": "structure_cost",
+      "label": "Civil Structure & Superstructure",
+      "formula": "built_up_area * rate_tables[quality_tier] * 0.65"
+    },
+    {
+      "id": "finishing_cost",
+      "label": "Plastering, Flooring & Painting",
+      "formula": "built_up_area * rate_tables[quality_tier] * 0.25"
+    },
+    {
+      "id": "fixtures_cost",
+      "label": "Electrical & Plumbing Fixtures",
+      "formula": "built_up_area * rate_tables[quality_tier] * 0.10"
+    }
+  ],
+  "adjustments": [
+    {
+      "id": "multi_floor_premium",
+      "label": "Multi-floor Structural Reinforcement (+8%)",
+      "applies_if": "floors > 1",
+      "multiplier": 1.08
+    }
+  ],
+  "tax_percent": 18
+}

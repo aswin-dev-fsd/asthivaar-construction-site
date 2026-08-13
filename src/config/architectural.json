@@ -1,0 +1,47 @@
+{
+  "category": "architectural",
+  "title": "Architectural Design, 3D Elevations & Blueprints",
+  "version": "1.0.0",
+  "currency": "INR",
+  "safety_limits": {
+    "min_total": 25000,
+    "max_total": 1500000
+  },
+  "fields": [
+    {
+      "id": "plot_area",
+      "label": "Total Plot / Built-Up Area",
+      "type": "number",
+      "unit": "sqft",
+      "required": true,
+      "min": 500,
+      "max": 20000
+    },
+    {
+      "id": "service_scope",
+      "label": "Architectural Package Scope",
+      "type": "select",
+      "options": ["floor_plan_only", "full_blueprints_3d", "turnkey_architectural_site_supervision"],
+      "required": true
+    }
+  ],
+  "rate_tables": {
+    "floor_plan_only": 15,
+    "full_blueprints_3d": 45,
+    "turnkey_architectural_site_supervision": 90
+  },
+  "line_items": [
+    {
+      "id": "architectural_design",
+      "label": "2D Structural & Architectural Working Drawings",
+      "formula": "plot_area * rate_tables[service_scope] * 0.60"
+    },
+    {
+      "id": "3d_elevation",
+      "label": "3D Exterior Elevation Renderings & Walkthrough",
+      "formula": "plot_area * rate_tables[service_scope] * 0.40"
+    }
+  ],
+  "adjustments": [],
+  "tax_percent": 18
+}

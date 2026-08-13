@@ -1,0 +1,66 @@
+{
+  "category": "interior",
+  "title": "Full House Interior Design & Fitouts",
+  "version": "1.0.1",
+  "currency": "INR",
+  "safety_limits": {
+    "min_total": 150000,
+    "max_total": 10000000
+  },
+  "fields": [
+    {
+      "id": "carpet_area",
+      "label": "Carpet Area",
+      "type": "number",
+      "unit": "sqft",
+      "required": true,
+      "min": 200,
+      "max": 10000
+    },
+    {
+      "id": "bhk_type",
+      "label": "Home Layout Type",
+      "type": "select",
+      "options": ["1BHK", "2BHK", "3BHK", "4BHK", "Villa"],
+      "required": true
+    },
+    {
+      "id": "finish_style",
+      "label": "Woodwork & Finish Quality",
+      "type": "select",
+      "options": ["laminate", "acrylic", "veneer"],
+      "required": true
+    }
+  ],
+  "rate_tables": {
+    "laminate": 650,
+    "acrylic": 950,
+    "veneer": 1450
+  },
+  "line_items": [
+    {
+      "id": "modular_woodwork",
+      "label": "Modular Kitchen & Wardrobes Woodwork",
+      "formula": "carpet_area * rate_tables[finish_style] * 0.70"
+    },
+    {
+      "id": "false_ceiling",
+      "label": "Gypsum False Ceiling & Lighting",
+      "formula": "carpet_area * 140"
+    },
+    {
+      "id": "loose_furniture",
+      "label": "Living Room Sofa, Dining & Decor",
+      "formula": "carpet_area * rate_tables[finish_style] * 0.30"
+    }
+  ],
+  "adjustments": [
+    {
+      "id": "premium_hardware",
+      "label": "Soft-close Blum/Hettich Hardware (+12%)",
+      "applies_if": "finish_style == 'acrylic' or finish_style == 'veneer'",
+      "multiplier": 1.12
+    }
+  ],
+  "tax_percent": 18
+}
